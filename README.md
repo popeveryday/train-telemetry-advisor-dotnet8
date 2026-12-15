@@ -119,6 +119,14 @@ dotnet test --verbosity normal
 - **Unit Tests (`TrainTelemetry.UnitTests`):** 10 passed, 0 failed, 0 skipped
 - **Integration Tests (`TrainTelemetry.IntegrationTests`):** 3 passed, 0 failed, 0 skipped
 
+## Deploying to Render (Free Tier)
+
+This repository includes a `render.yaml` Blueprint that provisions a free PostgreSQL database and deploys the API via `Dockerfile` with automatic EF Core migrations on startup and Swagger UI enabled:
+
+1. Push this repository to GitHub.
+2. In the [Render Dashboard](https://dashboard.render.com/), click **New +** -> **Blueprint** and select your repository.
+3. Render will create `train-telemetry-db` and `train-telemetry-api`. Once live, open `/swagger` or `/health`.
+
 ## CI/CD
 
 Every push or pull request to `main` / `master` triggers `.github/workflows/ci.yml`:
