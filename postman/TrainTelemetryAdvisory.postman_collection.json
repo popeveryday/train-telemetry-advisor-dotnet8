@@ -1,0 +1,202 @@
+{
+  "info": {
+    "_postman_id": "7f3c8e2b-9b4a-4e21-8c15-2d4f9a6e1001",
+    "name": "Train Telemetry & Advisory API (.NET 8)",
+    "description": "Postman collection for Train Telemetry & Advisory API deployed on Render.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://train-telemetry-api.onrender.com",
+      "type": "string"
+    },
+    {
+      "key": "trainId",
+      "value": "IC3-502",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Ingest Telemetry - Normal (Accelerate)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"trainId\": \"{{trainId}}\",\n  \"routeSegment\": \"CPH-RINGSTED-01\",\n  \"speedKmh\": 75,\n  \"targetSpeedKmh\": 100,\n  \"speedLimitKmh\": 140,\n  \"gradientPercent\": 0.2,\n  \"doorStatus\": \"Closed\",\n  \"brakeStatus\": \"Normal\",\n  \"signalAspect\": \"Green\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/telemetry",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "telemetry"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Ingest Telemetry - Overspeed (Brake + Critical Alert)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"trainId\": \"{{trainId}}\",\n  \"routeSegment\": \"CPH-RINGSTED-01\",\n  \"speedKmh\": 148,\n  \"targetSpeedKmh\": 120,\n  \"speedLimitKmh\": 140,\n  \"gradientPercent\": 0.0,\n  \"doorStatus\": \"Closed\",\n  \"brakeStatus\": \"Normal\",\n  \"signalAspect\": \"Green\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/telemetry",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "telemetry"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Ingest Telemetry - Door Open In Motion (EmergencyBrake)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"trainId\": \"{{trainId}}\",\n  \"routeSegment\": \"ODENSE-VEJLE-03\",\n  \"speedKmh\": 32,\n  \"targetSpeedKmh\": 60,\n  \"speedLimitKmh\": 100,\n  \"gradientPercent\": 0.0,\n  \"doorStatus\": \"Open\",\n  \"brakeStatus\": \"Normal\",\n  \"signalAspect\": \"Green\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/telemetry",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "telemetry"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Ingest Telemetry - Invalid Target > SpeedLimit (400 ProblemDetails)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"trainId\": \"{{trainId}}\",\n  \"routeSegment\": \"CPH-RINGSTED-01\",\n  \"speedKmh\": 80,\n  \"targetSpeedKmh\": 150,\n  \"speedLimitKmh\": 120,\n  \"gradientPercent\": 0.0,\n  \"doorStatus\": \"Closed\",\n  \"brakeStatus\": \"Normal\",\n  \"signalAspect\": \"Green\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/telemetry",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "telemetry"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Telemetry by TrainId",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/telemetry/trains/{{trainId}}?limit=20",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "telemetry",
+            "trains",
+            "{{trainId}}"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "20"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Critical Alerts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/telemetry/alerts?severity=Critical&limit=50",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "telemetry",
+            "alerts"
+          ],
+          "query": [
+            {
+              "key": "severity",
+              "value": "Critical"
+            },
+            {
+              "key": "limit",
+              "value": "50"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
