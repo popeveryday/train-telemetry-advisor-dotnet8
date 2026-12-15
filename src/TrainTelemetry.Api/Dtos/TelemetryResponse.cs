@@ -25,3 +25,10 @@ public record TelemetryResponse(
     DateTime RecordedAtUtc,
     IReadOnlyList<AdvisoryAlertDto> Alerts
 );
+
+public record DebugResponse(
+    string Message,
+    string Content,
+    DateTime Timestamp,
+    List<string> Tags
+);

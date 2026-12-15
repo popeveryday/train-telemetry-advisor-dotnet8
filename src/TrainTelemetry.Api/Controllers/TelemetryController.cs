@@ -51,9 +51,9 @@ public class TelemetryController : ControllerBase
     }
 
     [HttpGet("debug")]
-    [ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(DebugResponse), StatusCodes.Status200OK)]
     public IActionResult Debug()
     {
-        return Ok("Debug");
+        return Ok(new DebugResponse("Debug message", "Debug content", DateTime.Now, new List<string> { "Debug", "Test" }));
     }
 }
