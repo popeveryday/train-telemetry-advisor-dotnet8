@@ -49,4 +49,11 @@ public class TelemetryController : ControllerBase
         var alerts = await _telemetryService.GetAlertsAsync(severity, limit, cancellationToken);
         return Ok(alerts);
     }
+
+    [HttpGet("debug")]
+    [ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
+    public IActionResult Debug()
+    {
+        return Ok("Debug");
+    }
 }
