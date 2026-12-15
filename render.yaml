@@ -1,7 +1,7 @@
 databases:
   - name: train-telemetry-db
     databaseName: train_telemetry
-    user: postgres
+    user: train_telemetry_user
     plan: free
 
 services:
