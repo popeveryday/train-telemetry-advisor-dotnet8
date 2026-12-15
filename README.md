@@ -121,4 +121,7 @@ dotnet test --verbosity normal
 
 ## CI/CD
 
-Every push or pull request to `main` / `master` triggers `.github/workflows/ci.yml`, which sets up `.NET 8.0.x`, restores packages, builds in `Release` configuration, and runs all unit and integration tests.
+Every push or pull request to `main` / `master` triggers `.github/workflows/ci.yml`:
+
+1. **CI (`build-and-test`):** Sets up `.NET 8.0.x`, restores packages, builds in `Release` configuration, and runs all unit and integration tests.
+2. **CD (`publish-image`):** On pushes to `main` / `master`, builds the Docker image and pushes it to GitHub Container Registry (`ghcr.io/<owner>/train-telemetry-api:latest`).
