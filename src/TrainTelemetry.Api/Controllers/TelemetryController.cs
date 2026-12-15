@@ -52,9 +52,9 @@ public class TelemetryController : ControllerBase
 
     [HttpGet("debug")]
     [ProducesResponseType(typeof(DebugResponse), StatusCodes.Status200OK)]
-    public IActionResult Debug()
+    public async Task<IActionResult> Debug(CancellationToken cancellationToken = default)
     {
-        var debug = await _telemetryService.GetDebugInfoAsync();
+        var debug = await _telemetryService.GetDebugInfoAsync(cancellationToken);
         return Ok(debug);
     }
 }
