@@ -1,24 +1,30 @@
 # Train Telemetry & Advisory API (.NET 8)
 
-A lightweight, production-structured ASP.NET Core 8 Web API inspired by railway **Driver Advisory Systems (DAS)** and real-time train telemetry monitoring. It ingests train speed, track gradient, door/brake status, and signal aspect telemetry, computes driver advisories and safety alerts, persists records to PostgreSQL via Entity Framework Core, and exposes health checks and automated tests.
+A lightweight, production-structured ASP.NET Core 8 Web API inspired by railway **Driver Advisory Systems (DAS)** and real-time train telemetry monitoring. It ingests train speed, track gradient, door/brake status, and signal aspect telemetry, computes driver advisories and safety alerts, persists records to PostgreSQL via Entity Framework Core, and includes automated tests, Docker support, CI/CD, and cloud deployment.
 
-## Architecture & Tech Stack
+- **Live API (Swagger UI):** https://train-telemetry-api.onrender.com/swagger
+- **Live Health Check:** https://train-telemetry-api.onrender.com/health
+- **Postman Collection:** [`postman/TrainTelemetryAdvisory.postman_collection.json`](postman/TrainTelemetryAdvisory.postman_collection.json)
 
-- **Framework:** ASP.NET Core Web API (`.NET 8`) with built-in Dependency Injection
-- **Error Handling:** Centralized `ExceptionHandlingMiddleware` returning RFC 7807 `ProblemDetails` with `traceId`
-- **Persistence:** Entity Framework Core 8 + PostgreSQL (`Npgsql.EntityFrameworkCore.PostgreSQL`) + Code-First Migrations
-- **Health Checks:** `/health` endpoint with EF Core `DbContext` connectivity check
-- **API Docs:** OpenAPI / Swagger UI (enabled in `Development`)
-- **Testing:**
-  - `TrainTelemetry.UnitTests`: **xUnit** + **Moq** + EF Core In-Memory (`AdvisoryEvaluator` & `TelemetryService`)
-  - `TrainTelemetry.IntegrationTests`: **xUnit** + `WebApplicationFactory<Program>` (end-to-end HTTP pipeline, middleware, and endpoints)
-- **DevOps:** Multi-stage `Dockerfile`, `docker-compose.yml` (API + PostgreSQL 16), and GitHub Actions CI (`.github/workflows/ci.yml`)
+## What Was Built
+
+- **ASP.NET Core Web API (.NET 8):** Controller-based REST API with built-in Dependency Injection (`IAdvisoryEvaluator` as `Singleton`, `ITelemetryService` as `Scoped`) and string-serialized enums (`JsonStringEnumConverter`).
+- **Centralized Error Handling:** `ExceptionHandlingMiddleware` catches `DomainValidationException` (`400 Bad Request`) and unexpected exceptions (`500 Internal Server Error`), returning RFC 7807 `ProblemDetails` with `traceId`.
+- **Domain & Advisory Engine (`AdvisoryEvaluator`):** Deterministic evaluation of railway safety rules (open doors in motion, red signal approach, degraded brakes, overspeeding) and DAS recommendations (`Accelerate`, `Maintain`, `Coast`, `Brake`, `EmergencyBrake`).
+- **Persistence & Migrations:** Entity Framework Core 8 + PostgreSQL (`Npgsql.EntityFrameworkCore.PostgreSQL`), Code-First migrations (`InitialCreate`), automatic `Database.Migrate()` on startup for relational providers, and `DATABASE_URL` URI parsing for cloud environments.
+- **Health Checks & OpenAPI:** `/health` endpoint with EF Core `DbContext` connectivity check; Swagger UI enabled in `Development` or when `ENABLE_SWAGGER=true` (with `/` redirecting to `/swagger`).
+- **Automated Testing:**
+  - `TrainTelemetry.UnitTests` (**xUnit** + **Moq** + EF Core In-Memory): tests `AdvisoryEvaluator` rules and `TelemetryService` orchestration/validation.
+  - `TrainTelemetry.IntegrationTests` (**xUnit** + `WebApplicationFactory<Program>`): tests the full HTTP pipeline (`/health`, `POST /api/telemetry`, `GET /api/telemetry/trains/{trainId}`, `GET /api/telemetry/alerts`, and `400 ProblemDetails`).
+- **DevOps & Deployment:** Multi-stage `Dockerfile`, `docker-compose.yml` (API + PostgreSQL 16), GitHub Actions CI/CD (`.github/workflows/ci.yml`) publishing to GitHub Container Registry (`ghcr.io`), and Render Blueprint (`render.yaml`).
 
 ### Solution Structure
 
 ```text
 TrainTelemetryAdvisory/
 ├── .github/workflows/ci.yml
+├── postman/
+│   └── TrainTelemetryAdvisory.postman_collection.json
 ├── src/TrainTelemetry.Api/
 │   ├── Controllers/TelemetryController.cs
 │   ├── Data/
@@ -36,7 +42,8 @@ TrainTelemetryAdvisory/
 │   ├── TrainTelemetry.UnitTests/
 │   └── TrainTelemetry.IntegrationTests/
 ├── Dockerfile
-└── docker-compose.yml
+├── docker-compose.yml
+└── render.yaml
 ```
 
 ## Advisory & Safety Evaluation Rules
@@ -84,24 +91,16 @@ TrainTelemetryAdvisory/
 docker compose up --build
 ```
 
-- API & Swagger UI: `http://localhost:8080/swagger`
-- Health Check: `http://localhost:8080/health`
-
-To apply EF Core migrations against the running PostgreSQL container:
-
-```bash
-dotnet tool restore
-dotnet ef database update --project src/TrainTelemetry.Api
-```
+EF Core migrations run automatically on startup. Once running:
+- **Swagger UI:** `http://localhost:8080/swagger`
+- **Health Check:** `http://localhost:8080/health`
 
 ## Running Locally (Without Docker)
 
 1. Ensure PostgreSQL is running and update `ConnectionStrings:DefaultConnection` in `src/TrainTelemetry.Api/appsettings.json` if needed.
-2. Apply migrations and run the API:
+2. Run the API (migrations are applied automatically on startup, or manually via `dotnet ef database update`):
 
 ```bash
-dotnet tool restore
-dotnet ef database update --project src/TrainTelemetry.Api
 dotnet run --project src/TrainTelemetry.Api
 ```
 
@@ -119,13 +118,17 @@ dotnet test --verbosity normal
 - **Unit Tests (`TrainTelemetry.UnitTests`):** 10 passed, 0 failed, 0 skipped
 - **Integration Tests (`TrainTelemetry.IntegrationTests`):** 3 passed, 0 failed, 0 skipped
 
+## Testing with Postman
+
+Import `postman/TrainTelemetryAdvisory.postman_collection.json` into Postman. It is pre-configured with `baseUrl = https://train-telemetry-api.onrender.com` (and can be switched to `http://localhost:8080` for local Docker testing).
+
 ## Deploying to Render (Free Tier)
 
-This repository includes a `render.yaml` Blueprint that provisions a free PostgreSQL database and deploys the API via `Dockerfile` with automatic EF Core migrations on startup and Swagger UI enabled:
+This repository includes a `render.yaml` Blueprint that provisions a free PostgreSQL database and deploys the API via `Dockerfile`:
 
 1. Push this repository to GitHub.
 2. In the [Render Dashboard](https://dashboard.render.com/), click **New +** -> **Blueprint** and select your repository.
-3. Render will create `train-telemetry-db` and `train-telemetry-api`. Once live, open `/swagger` or `/health`.
+3. Render provisions `train-telemetry-db` and `train-telemetry-api` with `ENABLE_SWAGGER=true` and `DATABASE_URL` linked automatically.
 
 ## CI/CD
 
