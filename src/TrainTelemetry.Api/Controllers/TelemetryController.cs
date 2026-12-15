@@ -54,6 +54,7 @@ public class TelemetryController : ControllerBase
     [ProducesResponseType(typeof(DebugResponse), StatusCodes.Status200OK)]
     public IActionResult Debug()
     {
-        return Ok(new DebugResponse("Debug message", "Debug content", DateTime.Now, new List<string> { "Debug", "Test" }));
+        var debug = await _telemetryService.GetDebugInfoAsync();
+        return Ok(debug);
     }
 }

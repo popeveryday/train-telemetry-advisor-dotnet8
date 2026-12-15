@@ -111,6 +111,20 @@ public class TelemetryService : ITelemetryService
             .ToList();
     }
 
+    public async Task<DebugResponse> GetDebugInfoAsync(CancellationToken cancellationToken = default)
+    {
+        var totalAlerts = await _dbContext.AdvisoryAlerts.CountAsync(cancellationToken);
+        var totalTrainTelemetry = await _dbContext.TelemetryRecords.CountAsync(cancellationToken);
+
+        return new DebugResponse(
+            "Debug message",
+            "Debug content",
+            DateTime.Now,
+            totalAlerts,
+            totalTrainTelemetry,
+            new List<string> { "Debug", "Test" });
+    }
+
     private static TelemetryResponse MapToResponse(TelemetryRecord record)
     {
         var alertDtos = record.Alerts

@@ -30,5 +30,7 @@ public record DebugResponse(
     string Message,
     string Content,
     DateTime Timestamp,
+    int TotalAlerts,
+    int TotalTrainTelemetry,
     List<string> Tags
 );
